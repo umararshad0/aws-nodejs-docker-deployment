@@ -275,3 +275,23 @@ This project demonstrates hands-on practice with AWS EC2, Ubuntu, Docker-based a
 ## Author
 
 **Umar Arshad** · [GitHub](https://github.com/umararshad0)
+---
+
+## Documentation
+
+Detailed project documentation:
+
+- [Deployment Architecture](docs/deployment-architecture.md)
+- [CloudWatch Monitoring](docs/cloudwatch-monitoring.md)
+- [Docker Security Hardening](docs/docker-security.md)
+- [Deployment Troubleshooting](docs/troubleshooting.md)
+
+## Project Capabilities
+
+- Dockerized Node.js application
+- Application health endpoint
+- Docker container health checks
+- Automated Docker image builds using GitHub Actions
+- AWS CloudWatch monitoring configuration
+- Non-root container execution and security hardening
+- Deployment architecture and troubleshooting documentation
