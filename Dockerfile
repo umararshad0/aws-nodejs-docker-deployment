@@ -1,12 +1,17 @@
 FROM node:26-alpine
 
+ENV NODE_ENV=production
+
 WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev \
+    && npm cache clean --force
 
-COPY app.js .
+COPY --chown=node:node app.js .
+
+USER node
 
 EXPOSE 3000
 
