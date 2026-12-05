@@ -1,181 +1,327 @@
 # AWS Node.js Docker Deployment
 
-A Node.js and Express application containerized with Docker and served through Nginx on an AWS EC2 host.
+A containerized Node.js application deployed on AWS EC2 using Docker and Nginx, with automated Docker build validation, application health checks, container security hardening, and AWS CloudWatch monitoring configuration.
 
-## Problem & Solution
+## Project Overview
 
-- **Problem:** A web service needs a repeatable runtime and a clear boundary between the public proxy and application port.
-- **Approach:** Docker runs the app while Nginx handles incoming HTTP requests and forwards them to Node.js.
-- **Outcome:** The deployment demonstrates container operations and a reverse-proxy path that keeps the app port private.
+This project implements a containerized Node.js and Express application hosted on an AWS EC2 Ubuntu instance.
 
-## Screenshots
+Docker provides an isolated and reproducible application environment, while Nginx acts as a reverse proxy to handle incoming HTTP requests and forward them to the application.
 
-<table>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/dockerfile.png" alt="Dockerfile" width="420">
-      <br><sub>Dockerfile</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/docker-ps.png" alt="Docker containers running" width="420">
-      <br><sub>Docker containers running</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/docker-logs.png" alt="Docker application logs" width="420">
-      <br><sub>Docker application logs</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/nginx%20-t.png" alt="Nginx configuration test" width="420">
-      <br><sub>Nginx configuration test</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/curl-nginx-test.png" alt="Nginx reverse proxy test" width="420">
-      <br><sub>Nginx reverse proxy test</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/nodeapp-running.png" alt="Node.js application running" width="420">
-      <br><sub>Node.js application running</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/ec2-running-nginx.png" alt="EC2 instance running Nginx" width="420">
-      <br><sub>EC2 instance running Nginx</sub>
-    </td>
-    <td></td>
-  </tr>
-</table>
+The deployment also incorporates Docker health checks, non-root container execution, GitHub Actions CI, and CloudWatch Agent configuration for infrastructure metrics and application logs.
 
-## Architecture Diagram
+## Problem Statement
 
-![AWS Node.js Docker deployment architecture](docs/screenshots/aws-nodejs-docker-architecture.png)
+Deploying and maintaining a Node.js application on a cloud server involves several operational challenges:
 
-### Architecture Notes
+- Maintaining a consistent application runtime and dependency environment.
+- Managing application deployment and container lifecycle.
+- Configuring secure access to application services.
+- Routing external traffic to internal application processes.
+- Detecting application failures and service interruptions.
+- Automating build validation to identify deployment issues.
+- Collecting infrastructure metrics and application logs.
 
-**Request flow:** Internet → AWS Elastic IP → EC2 Ubuntu → Nginx on port 80 → Dockerized Node.js/Express application on `127.0.0.1:3000`.
+Without a structured deployment approach, applications can become difficult to reproduce, troubleshoot, secure, and maintain.
 
-## Project Details
+## Solution
 
-### Technologies
+This project addresses these challenges through a Docker-based deployment architecture on AWS EC2.
 
+The implementation combines:
 
-- AWS EC2 and Elastic IP
-- Ubuntu Linux
-- Node.js and Express.js
-- Docker
-- Nginx
-- Git and GitHub
+- **AWS EC2:** Provides the cloud-hosted application environment.
+- **Docker:** Packages the Node.js application and production dependencies into a container image.
+- **Nginx:** Handles incoming HTTP requests and forwards them to the application.
+- **Express.js:** Processes application routes and HTTP requests.
+- **Docker HEALTHCHECK:** Monitors application availability through the `/health` endpoint.
+- **GitHub Actions:** Automates Docker image build validation.
+- **AWS CloudWatch Agent:** Provides configuration for collecting infrastructure metrics and application logs.
+- **Container security controls:** Runs the application as a non-root user and applies production-focused Docker configuration.
 
+The resulting architecture separates public-facing traffic handling from the application runtime and establishes a structured foundation for deployment and operations.
 
-### Deployment Features
+## Methodology and Implementation
 
+The project follows a structured engineering workflow.
 
-- Node.js application running inside a Docker container
-- Nginx configured as a reverse proxy
-- Application port 3000 bound to `127.0.0.1`, rather than exposed directly to the internet
-- Public HTTP traffic routed through Nginx on port 80
-- AWS Security Group configured to restrict SSH access
-- Docker container configured with the `unless-stopped` restart policy
-- Docker image built on the EC2 instance
-- Application source code tracked with Git and GitHub
+| Phase | Implementation |
+|---|---|
+| 1. Application setup | Configured the Node.js and Express application and HTTP endpoints. |
+| 2. Containerization | Created a Dockerfile and built the application image. |
+| 3. Cloud deployment | Deployed the containerized application on an AWS EC2 Ubuntu instance. |
+| 4. Reverse proxy | Configured Nginx to forward incoming requests to the application. |
+| 5. Reliability | Implemented an application health endpoint and Docker health checks. |
+| 6. Security | Configured non-root container execution and production dependencies. |
+| 7. CI automation | Added GitHub Actions Docker image build validation. |
+| 8. Monitoring | Prepared CloudWatch Agent configuration for metrics and log collection. |
+| 9. Validation | Tested application responses, container health, Docker execution, and Nginx configuration. |
 
+## Architecture
 
-### Project Structure
+### Application Request Flow
 
+```mermaid
+flowchart TD
+    User[Internet User] --> EC2[AWS EC2 Instance]
+    EC2 --> Nginx[Nginx Reverse Proxy]
+    Nginx --> Docker[Docker Container]
+    Docker --> App[Node.js Express Application]
+    App --> Health[Health Endpoint /health]
+```
+
+### CI and Monitoring Architecture
+
+```mermaid
+flowchart TD
+    Developer[Developer] --> GitHub[GitHub Repository]
+    GitHub --> Actions[GitHub Actions]
+    Actions --> Build[Docker Image Build Validation]
+
+    EC2[AWS EC2 Instance] --> Agent[CloudWatch Agent]
+    Agent --> Metrics[CloudWatch Metrics]
+    Agent --> Logs[CloudWatch Logs]
+    Metrics --> Alarm[CloudWatch Alarms]
+```
+
+*The monitoring diagram represents the intended AWS integration. CloudWatch configuration and documentation are included in the repository; live monitoring should only be considered operational after the AWS configuration has been deployed and verified.*
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| AWS EC2 | Cloud hosting |
+| Ubuntu | Server operating system |
+| Docker | Application containerization |
+| Node.js | JavaScript runtime |
+| Express.js | Web application framework |
+| Nginx | Reverse proxy |
+| Git and GitHub | Version control |
+| GitHub Actions | CI automation |
+| AWS CloudWatch | Monitoring and logging |
+| CloudWatch Agent | Metrics and log collection |
+| JSON | Monitoring configuration |
+
+## Key Features
+
+- Node.js and Express application.
+- Docker-based application deployment.
+- AWS EC2 hosting architecture.
+- Nginx reverse proxy configuration.
+- Application health endpoint.
+- Docker container health checks.
+- Non-root container execution.
+- Production dependency installation.
+- Automated Docker image build validation.
+- CloudWatch Agent configuration.
+- Infrastructure monitoring documentation.
+- Deployment architecture and troubleshooting guides.
+
+## Screenshots and Deployment Evidence
+
+The following screenshots document the application deployment, Docker configuration, container execution, AWS EC2 environment, and Nginx reverse proxy validation.
+
+### 1. Application Deployment
+
+**Node.js Application Running**
+
+![Node.js application running](docs/screenshots/nodeapp-running.png)
+
+**Application Docker Deployment**
+
+![Application Docker deployment](docs/screenshots/App-docker-deploy.png)
+
+### 2. Docker Configuration and Container Management
+
+**Dockerfile Configuration**
+
+![Dockerfile configuration](docs/screenshots/dockerfile.png)
+
+**Running Docker Containers**
+
+![Docker containers](docs/screenshots/nodeapp-docker-containers.png)
+
+**Docker Container Status**
+
+![Docker container status](docs/screenshots/nodeapp-docker-ps.png)
+
+**Docker Process Verification**
+
+![Docker process verification](docs/screenshots/docker-ps.png)
+
+**Container Logs**
+
+![Docker logs](docs/screenshots/docker-logs.png)
+
+### 3. AWS EC2 and Nginx Configuration
+
+**EC2 Instance Running Nginx**
+
+![EC2 running Nginx](docs/screenshots/ec2-running-nginx.png)
+
+**Nginx Configuration Validation**
+
+![Nginx configuration test](docs/screenshots/nginx%20-t.png)
+
+**Nginx Reverse Proxy Request Test**
+
+![Curl Nginx test](docs/screenshots/curl-nginx-test.png)
+
+### 4. Deployment Architecture
+
+**AWS Node.js Docker Deployment Architecture**
+
+![AWS Node.js Docker architecture](docs/screenshots/aws-nodejs-docker-architecture.png)
+
+## Repository Structure
 
 ```text
 aws-nodejs-docker-deployment/
+│
+├── .github/
+│   ├── workflows/
+│   │   └── docker-ci.yml
+│   └── dependabot.yml
+│
+├── docs/
+│   ├── screenshots/
+│   │   ├── App-docker-deploy.png
+│   │   ├── aws-nodejs-docker-architecture.png
+│   │   ├── curl-nginx-test.png
+│   │   ├── docker-logs.png
+│   │   ├── docker-ps.png
+│   │   ├── dockerfile.png
+│   │   ├── ec2-running-nginx.png
+│   │   ├── nginx -t.png
+│   │   ├── nodeapp-docker-containers.png
+│   │   └── nodeapp-docker-ps.png
+│   │
+│   ├── cloudwatch-monitoring.md
+│   ├── deployment-architecture.md
+│   ├── docker-security.md
+│   └── troubleshooting.md
+│
+├── monitoring/
+│   └── cloudwatch-agent.json
+│
 ├── app.js
 ├── Dockerfile
 ├── .dockerignore
 ├── .gitignore
 ├── package.json
 ├── package-lock.json
-├── README.md
-└── docs/
-    └── screenshots/
-        ├── aws-nodejs-docker-architecture.png
-        └── ...
+└── README.md
 ```
 
+## Local Setup
 
-### Run Locally with Node.js
+### Prerequisites
 
+- Node.js
+- npm
+- Docker
+- Git
 
-Clone the repository and enter its directory:
+### Clone the Repository
 
 ```bash
 git clone https://github.com/umararshad0/aws-nodejs-docker-deployment.git
+```
+
+```bash
 cd aws-nodejs-docker-deployment
 ```
 
-Install dependencies:
+### Install Dependencies
 
 ```bash
 npm install
 ```
 
-Start the application:
+### Start the Application
 
 ```bash
-node app.js
+npm start
 ```
 
-The application listens on:
+The application runs at:
 
 ```text
 http://localhost:3000
 ```
 
+### Test the Health Endpoint
+
+```bash
+curl http://localhost:3000/health
+```
+
+Example response:
+
+```json
+{
+  "status": "healthy",
+  "uptime": 125.45
+}
+```
+
+## Docker Deployment
 
 ### Build the Docker Image
 
-
 ```bash
-docker build -t node-app:1.0 .
+docker build -t aws-nodejs-docker-deployment .
 ```
 
-
-### Run the Docker Container
-
+### Run the Container
 
 ```bash
 docker run -d \
-  --name node-app-container \
+  --name nodejs-app \
+  --restart unless-stopped \
   -p 127.0.0.1:3000:3000 \
-  node-app:1.0
+  aws-nodejs-docker-deployment
 ```
 
+The loopback binding makes the application accessible through the EC2 host's local interface. Nginx can then forward incoming requests without exposing port 3000 directly to the internet.
 
-### Configure the Restart Policy
-
+### Verify the Container
 
 ```bash
-docker update --restart unless-stopped node-app-container
+docker ps
 ```
 
+### Test Application Availability
 
-### Nginx Reverse Proxy
+```bash
+curl http://127.0.0.1:3000/health
+```
 
+### Inspect Container Health
 
-Nginx forwards incoming HTTP requests on port 80 to the Node.js application at `127.0.0.1:3000`.
+```bash
+docker inspect --format='{{.State.Health.Status}}' nodejs-app
+```
 
-Example server configuration:
+### View Application Logs
+
+```bash
+docker logs nodejs-app
+```
+
+## Nginx Reverse Proxy Configuration
+
+Nginx acts as the public-facing entry point and forwards incoming HTTP requests to the Node.js application.
+
+Example configuration:
 
 ```nginx
 server {
     listen 80;
-    listen [::]:80;
-
     server_name _;
 
     location / {
         proxy_pass http://127.0.0.1:3000;
-
         proxy_http_version 1.1;
 
         proxy_set_header Host $host;
@@ -186,112 +332,177 @@ server {
 }
 ```
 
-Validate and reload Nginx:
+Validate the Nginx configuration:
 
 ```bash
 sudo nginx -t
+```
+
+Reload Nginx after configuration changes:
+
+```bash
 sudo systemctl reload nginx
 ```
 
+## Security Configuration
 
-### Security
+### Docker Security
 
+The application container incorporates the following security controls:
 
-The application port is bound to the EC2 instance's loopback interface instead of being published directly to the internet.
+- Runs as a non-root `node` user.
+- Installs production dependencies only.
+- Cleans the npm cache after installation.
+- Uses appropriate application file ownership.
+- Includes a Docker health check.
+- Avoids unnecessary container privileges.
+
+Additional hardening recommendations, including read-only filesystems, dropped Linux capabilities, and resource limits, are documented in `docs/docker-security.md`.
+
+### AWS Security Group
+
+Recommended inbound rules:
+
+| Port | Protocol | Source | Purpose |
+|---|---|---|---|
+| 22 | TCP | Restricted administrator IP | SSH access |
+| 80 | TCP | 0.0.0.0/0 | HTTP traffic |
+| 443 | TCP | 0.0.0.0/0 | HTTPS traffic when TLS is configured |
+
+SSH access should be restricted to trusted IP addresses.
+
+HTTPS requires a valid TLS certificate and Nginx TLS configuration before it can be considered active.
+
+## GitHub Actions CI
+
+The GitHub Actions workflow is located at:
 
 ```text
-127.0.0.1:3000 → Container port 3000
+.github/workflows/docker-ci.yml
 ```
 
-External HTTP traffic follows:
+The workflow automates Docker image build validation.
+
+Its execution process:
+
+1. Checks out the repository.
+2. Sets up Docker Buildx.
+3. Builds the Docker image.
+4. Reports build success or failure.
+
+This workflow validates Docker builds on configured repository events. It does not currently publish images to a container registry or automatically deploy to AWS.
+
+## AWS CloudWatch Monitoring
+
+The repository includes CloudWatch Agent configuration:
 
 ```text
-Internet → Nginx → Docker → Node.js/Express
+monitoring/cloudwatch-agent.json
 ```
 
-The AWS Security Group was configured for:
+The configuration covers collection of:
 
-- **HTTP:** port 80
-- **HTTPS:** port 443
-- **SSH:** port 22 restricted to the administrator's IP address
+- CPU utilization.
+- Memory utilization.
+- Disk usage.
+- Docker container log files.
+- Application-related log data.
 
-*Opening port 443 in a Security Group does not by itself enable HTTPS; a valid TLS certificate and HTTPS server configuration are also required.*
+The configuration uses the `NodeJSDockerDeployment` metrics namespace and the `/aws/docker/nodejs/app` log group.
 
+The accompanying documentation covers:
 
-### Useful Commands
+- EC2 IAM role permissions.
+- CloudWatch Agent installation.
+- Metrics and log collection.
+- CloudWatch alarm configuration.
+- Monitoring security and cost considerations.
 
+**Note:** The repository contains the monitoring configuration and implementation guide. Live CloudWatch collection requires the agent, IAM permissions, and AWS resources to be configured and verified.
 
-Check running containers:
+## Deployment Validation
+
+The following implementation checks were performed:
+
+| Component | Validation |
+|---|---|
+| Node.js application | Application starts successfully |
+| Health endpoint | Returns HTTP 200 and JSON status |
+| Docker image | Builds successfully |
+| Docker container | Starts successfully |
+| Container user | Non-root execution verified |
+| Docker health check | Container reports healthy |
+| Nginx | Configuration validation and request testing |
+| GitHub Actions | Docker build workflow configured |
+| Documentation | Architecture, security, monitoring, and troubleshooting guides included |
+
+Live CloudWatch metrics and logs should be marked as verified only after completing the AWS integration and testing.
+
+## Documentation
+
+Additional technical documentation is available in the `docs/` directory.
+
+| Document | Description |
+|---|---|
+| [Deployment Architecture](docs/deployment-architecture.md) | Architecture overview, components, and deployment flow |
+| [Docker Security](docs/docker-security.md) | Container hardening and security recommendations |
+| [CloudWatch Monitoring](docs/cloudwatch-monitoring.md) | Agent configuration, metrics, logs, and alarms |
+| [Troubleshooting Guide](docs/troubleshooting.md) | Common deployment and operational issues |
+
+## Useful Docker Commands
+
+View running containers:
 
 ```bash
 docker ps
 ```
 
+View all containers:
+
+```bash
+docker ps -a
+```
+
+List Docker images:
+
+```bash
+docker images
+```
+
 View application logs:
 
 ```bash
-docker logs node-app-container
+docker logs nodejs-app
 ```
 
-Restart the container:
+Restart the application:
 
 ```bash
-docker restart node-app-container
+docker restart nodejs-app
 ```
 
-Check Nginx configuration:
+Stop the container:
 
 ```bash
-sudo nginx -t
+docker stop nodejs-app
 ```
 
-Check Nginx status:
+Remove the container:
 
 ```bash
-sudo systemctl status nginx
+docker rm nodejs-app
 ```
 
+## Project Outcome
 
-### Deployment Verification
+This project brings together application containerization, cloud infrastructure, reverse proxy configuration, container health monitoring, security hardening, CI automation, and monitoring configuration.
 
-
-The deployment was tested at several levels:
-
-1. Node.js application
-2. Docker container
-3. Nginx reverse proxy
-4. Public AWS Elastic IP
-
-HTTP requests returned successful `200 OK` responses during testing.
-
-The EC2 instance, Elastic IP, Security Group, and Nginx host configuration were set up outside this repository; the project does not provision AWS resources. Stop or terminate lab resources and release an unused Elastic IP when finished to avoid ongoing AWS charges.
-
-
-### Purpose
-
-
-This project demonstrates hands-on practice with AWS EC2, Ubuntu, Docker-based application deployment, Nginx reverse proxying, network isolation, container process management, and Git-based version control.
+It establishes a structured deployment architecture for running a Node.js application on AWS EC2 while documenting the operational practices required to maintain, secure, and troubleshoot the environment.
 
 ## Author
 
-**Umar Arshad** · [GitHub](https://github.com/umararshad0)
----
+**Umar Arshad**
 
-## Documentation
+GitHub: [@umararshad0](https://github.com/umararshad0)
 
-Detailed project documentation:
-
-- [Deployment Architecture](docs/deployment-architecture.md)
-- [CloudWatch Monitoring](docs/cloudwatch-monitoring.md)
-- [Docker Security Hardening](docs/docker-security.md)
-- [Deployment Troubleshooting](docs/troubleshooting.md)
-
-## Project Capabilities
-
-- Dockerized Node.js application
-- Application health endpoint
-- Docker container health checks
-- Automated Docker image builds using GitHub Actions
-- AWS CloudWatch monitoring configuration
-- Non-root container execution and security hardening
-- Deployment architecture and troubleshooting documentation
+Repository: [aws-nodejs-docker-deployment](https://github.com/umararshad0/aws-nodejs-docker-deployment)
