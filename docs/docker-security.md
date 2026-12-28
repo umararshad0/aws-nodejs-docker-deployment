@@ -29,7 +29,7 @@ docker run -d \
   --security-opt no-new-privileges:true \
   --memory 256m \
   --cpus 0.5 \
-  -p 3000:3000 \
+  -p 127.0.0.1:3000:3000 \
   aws-nodejs-docker-deployment:secure
 
 ## Validation
