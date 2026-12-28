@@ -3,6 +3,23 @@ const express = require('express');
 const app = express();
 const PORT = 3000;
 
+app.disable('x-powered-by');
+
+app.use((req, res, next) => {
+    res.set('X-Content-Type-Options', 'nosniff');
+    next();
+});
+
+app.use((req, res, next) => {
+    res.set('X-Frame-Options', 'DENY');
+    next();
+});
+
+app.use((req, res, next) => {
+    res.set('Referrer-Policy', 'no-referrer');
+    next();
+});
+
 app.get('/health', (req, res) => {
     res.status(200).json({
         status: 'healthy',
